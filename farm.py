@@ -4,8 +4,8 @@ import time
 from playwright.sync_api import sync_playwright
 
 GAME_URL = "https://onemorefloorplay.com/"
-# ตั้งเวลาเปิดเกมทิ้งไว้ต่อรอบ (วินาที) เช่น 300 = 5 นาที
-STAY_SECONDS = 300
+# ตั้งเวลาเปิดเกมทิ้งไว้ต่อรอบ (วินาที) 180 = 3 นาที
+STAY_SECONDS = 180
 
 def run():
     storage_state = os.environ.get("GAME_STORAGE_STATE")
