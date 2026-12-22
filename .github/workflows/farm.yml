@@ -2,8 +2,8 @@ name: Auto Farm One More Floor
 
 on:
   schedule:
-    # ทำงานทุกๆ 3 ชั่วโมง (ตามเวลา UTC)
-    - cron: '0 */3 * * *'
+    # เริ่มรอบใหม่ทุกๆ 5 ชั่วโมง (00:00, 05:00, 10:00, 15:00, 20:00 UTC)
+    - cron: '0 */5 * * *'
   workflow_dispatch: # ปุ่มกดรันด้วยตัวเองไว้เทสต์
 
 # ป้องกันไม่ให้รอบใหม่รันซ้อนกับรอบเก่า (กันเซฟชนกัน)
@@ -14,7 +14,7 @@ concurrency:
 jobs:
   farm:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 340
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,16 +33,15 @@ jobs:
       - name: Run Farm Script
         env:
           GAME_STORAGE_STATE: ${{ secrets.GAME_STORAGE_STATE }}
-          STAY_SECONDS: '180'
+          STAY_SECONDS: '18000'
         run: python farm.py
 
-      - name: Upload Screenshots & Latest State
+      - name: Upload Screenshots Only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: game-farm-output
+          name: game-screenshots
           path: |
             start.png
             end.png
-            latest_state.json
           retention-days: 3
