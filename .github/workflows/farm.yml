@@ -2,14 +2,14 @@ name: Auto Farm One More Floor
 
 on:
   schedule:
-    # ทำงานทุกๆ 2 ชั่วโมง (ตามเวลา UTC)
-    - cron: '0 */2 * * *'
+    # ทำงานทุกๆ 3 ชั่วโมง (ตามเวลา UTC)
+    - cron: '0 */3 * * *'
   workflow_dispatch: # เพิ่มปุ่มกดรันด้วยตัวเองไว้เทสต์
 
 jobs:
   farm:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
