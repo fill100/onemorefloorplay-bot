@@ -1,0 +1,40 @@
+name: Auto Farm One More Floor
+
+on:
+  schedule:
+    # ทำงานทุกๆ 2 ชั่วโมง (ตามเวลา UTC)
+    - cron: '0 */2 * * *'
+  workflow_dispatch: # เพิ่มปุ่มกดรันด้วยตัวเองไว้เทสต์
+
+jobs:
+  farm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright & Chromium
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Run Farm Script
+        env:
+          GAME_STORAGE_STATE: ${{ secrets.GAME_STORAGE_STATE }}
+        run: python farm.py
+
+      - name: Upload Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-screenshots
+          path: |
+            start.png
+            end.png
+          retention-days: 3
