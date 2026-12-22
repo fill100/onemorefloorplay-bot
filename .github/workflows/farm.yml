@@ -6,15 +6,24 @@ on:
     - cron: '0 */5 * * *'
   workflow_dispatch: # ปุ่มกดรันด้วยตัวเองไว้เทสต์
 
-# ป้องกันไม่ให้รอบใหม่รันซ้อนกับรอบเก่า (กันเซฟชนกัน)
+# แยก concurrency group ตามบัญชี เพื่อไม่ให้รอบใหม่ทับรอบเก่าของบัญชีเดียวกัน
 concurrency:
-  group: onemorefloorplay-farm
+  group: onemorefloorplay-farm-${{ matrix.account }}
   cancel-in-progress: false
 
 jobs:
   farm:
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    strategy:
+      fail-fast: false # ถ้าบัญชีหนึ่งล่ม อีกบัญชีจะยังรันต่อจนจบ
+      matrix:
+        include:
+          - account: acc1
+            secret_name: GAME_STORAGE_STATE
+          - account: acc2
+            secret_name: GAME_STORAGE_STATE_2
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -32,7 +41,7 @@ jobs:
 
       - name: Run Farm Script
         env:
-          GAME_STORAGE_STATE: ${{ secrets.GAME_STORAGE_STATE }}
+          GAME_STORAGE_STATE: ${{ secrets[matrix.secret_name] }}
           STAY_SECONDS: '18000'
         run: python farm.py
 
@@ -40,7 +49,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: game-screenshots
+          name: game-screenshots-${{ matrix.account }}
           path: |
             start.png
             end.png
