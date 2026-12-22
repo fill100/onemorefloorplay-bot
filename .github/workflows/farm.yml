@@ -6,15 +6,14 @@ on:
     - cron: '0 */5 * * *'
   workflow_dispatch: # ปุ่มกดรันด้วยตัวเองไว้เทสต์
 
-# แยก concurrency group ตามบัญชี เพื่อไม่ให้รอบใหม่ทับรอบเก่าของบัญชีเดียวกัน
-concurrency:
-  group: onemorefloorplay-farm-${{ matrix.account }}
-  cancel-in-progress: false
-
 jobs:
   farm:
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    # ย้าย concurrency เข้ามาไว้ข้างใน job เพื่อให้รู้จัก matrix.account
+    concurrency:
+      group: onemorefloorplay-farm-${{ matrix.account }}
+      cancel-in-progress: false
     strategy:
       fail-fast: false # ถ้าบัญชีหนึ่งล่ม อีกบัญชีจะยังรันต่อจนจบ
       matrix:
